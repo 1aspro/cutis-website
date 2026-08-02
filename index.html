@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cutis — Skincare Decoded By Ingredients</title>
+
+<!--
+  ============================================================
+  FINAL SETUP GUIDE (read before publishing):
+
+  1) PADDLE (recommended over Stripe — Stripe does not support
+     Algeria as a seller country, Paddle does):
+     Create an account at paddle.com → add your 3 products with
+     monthly recurring prices → for each price, generate a
+     "Checkout Link" from the product page. Paste each link into
+     CHECKOUT_LINKS below inside the <script> tag. Paddle acts as
+     Merchant of Record: it charges your US customers directly,
+     handles US sales tax automatically, and pays your earnings
+     out to you in Algeria.
+
+     Alternative: Lemon Squeezy (lemonsqueezy.com) works the same
+     way and also pays out to Algeria via bank transfer.
+
+  2) MEMBERSTACK — to restrict the tool section to paying members:
+     create an account at memberstack.com → connect it to Paddle
+     or Stripe (whichever you use) from their settings → it gives
+     you two <script> lines to paste here in <head>. Then wrap the
+     #tool section with their gating attribute (usually
+     data-ms-content or similar, depending on their version) to
+     hide it from non-members.
+
+  3) HOSTING: drag this file into netlify.com/drop for an instant
+     live link — no setup required.
+  ============================================================
+-->
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap');
+
+  :root{
+    --ink:#14213D;
+    --ink-soft:#3B4863;
+    --paper:#F7F5F0;
+    --paper-dim:#EDEAE2;
+    --sage:#8FA998;
+    --sage-deep:#5F7A6C;
+    --amber:#D98E4A;
+    --line:#D9D5CA;
+    --white:#FFFFFF;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'IBM Plex Sans', sans-serif;
+    line-height:1.65;
+  }
+  a{color:inherit;}
+  .wrap{max-width:840px;margin:0 auto;padding:0 20px;}
+
+  /* ---------- Nav ---------- */
+  nav{position:sticky; top:0; z-index:50; background:rgba(247,245,240,0.92); backdrop-filter:blur(6px); border-bottom:1px solid var(--line);}
+  .nav-inner{max-width:840px;margin:0 auto;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;}
+  .nav-brand{font-family:'Cormorant Garamond', serif;font-size:24px;font-weight:700;}
+  .nav-links{display:flex;gap:24px;font-size:13.5px;}
+  .nav-links a{text-decoration:none;color:var(--ink-soft);transition:color .2s ease;}
+  .nav-links a:hover{color:var(--ink);}
+  .nav-cta{background:var(--ink);color:var(--paper);padding:8px 16px;border-radius:2px;font-size:13px;text-decoration:none;transition:transform .2s ease, opacity .2s ease;}
+  .nav-cta:hover{transform:translateY(-1px);opacity:.85;}
+
+  /* ---------- Hero ---------- */
+  .hero{padding:64px 0 40px;display:grid;grid-template-columns:1.1fr 0.9fr;gap:32px;align-items:center;}
+  .hero-eyebrow{font-family:'IBM Plex Mono', monospace;font-size:11px;letter-spacing:2px;color:var(--sage-deep);text-transform:uppercase;margin-bottom:18px;}
+  .hero h1{font-family:'Cormorant Garamond', serif;font-size:44px;font-weight:700;line-height:1.2;margin:0 0 20px;}
+  .hero p{font-size:16px;color:var(--ink-soft);max-width:420px;margin:0 0 32px;}
+  .hero-actions{display:flex;gap:12px;flex-wrap:wrap;}
+  .btn-primary{background:var(--ink);color:var(--paper);padding:14px 28px;border-radius:2px;text-decoration:none;font-size:14.5px;font-weight:600;border:none;cursor:pointer;font-family:inherit;transition:transform .2s ease, box-shadow .2s ease;}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(20,33,61,0.18);}
+  .btn-ghost{background:transparent;color:var(--ink);padding:14px 28px;border-radius:2px;text-decoration:none;font-size:14.5px;font-weight:600;border:1px solid var(--ink);transition:transform .2s ease, background .2s ease;}
+  .btn-ghost:hover{transform:translateY(-2px);background:rgba(20,33,61,0.04);}
+  .hero-art{width:100%;height:auto;}
+
+  /* ---------- Ticket strip ---------- */
+  .ticket-strip{display:flex;border:1px solid var(--ink);margin:0 0 48px;overflow:hidden;}
+  .ticket-cell{flex:1;padding:16px 14px;border-left:1px dashed var(--line);text-align:center;}
+  .ticket-cell:first-child{border-left:none;}
+  .ticket-k{font-family:'IBM Plex Mono', monospace;font-size:10px;color:var(--sage-deep);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;}
+  .ticket-v{font-size:13px;font-weight:600;}
+
+  /* ---------- Section shared ---------- */
+  section{padding:56px 0;border-top:1px solid var(--line);}
+  .section-label{font-family:'IBM Plex Mono', monospace;font-size:11px;color:var(--sage-deep);letter-spacing:1px;text-transform:uppercase;margin-bottom:14px;}
+  .section-title{font-family:'Cormorant Garamond', serif;font-size:30px;font-weight:600;margin:0 0 12px;}
+  .section-sub{color:var(--ink-soft);font-size:15px;max-width:520px;margin:0 0 36px;}
+
+  /* ---------- How it works ---------- */
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;}
+  .step-icon{width:34px;height:34px;margin-bottom:14px;}
+  .step h3{font-size:15.5px;margin:0 0 8px;}
+  .step p{font-size:13.5px;color:var(--ink-soft);margin:0;}
+
+  /* ---------- Scroll reveal ---------- */
+  .reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease, transform .6s ease;}
+  .reveal.visible{opacity:1;transform:translateY(0);}
+  .steps .reveal:nth-child(2){transition-delay:.1s;}
+  .steps .reveal:nth-child(3){transition-delay:.2s;}
+  .trust-list .reveal:nth-child(2){transition-delay:.1s;}
+  .trust-list .reveal:nth-child(3){transition-delay:.2s;}
+  .plans .reveal:nth-child(2){transition-delay:.1s;}
+  .plans .reveal:nth-child(3){transition-delay:.2s;}
+
+  /* ---------- Trust ---------- */
+  .trust-list{display:flex;flex-direction:column;}
+  .trust-item{display:flex;gap:16px;padding:18px 0;border-top:1px solid var(--paper-dim);}
+  .trust-item:first-child{border-top:none;}
+  .trust-mark{font-family:'IBM Plex Mono', monospace;color:var(--sage-deep);flex-shrink:0;}
+  .trust-item h4{font-size:14.5px;margin:0 0 4px;}
+  .trust-item p{font-size:13.5px;color:var(--ink-soft);margin:0;}
+
+  /* ---------- Tool section ---------- */
+  #tool .card{background:var(--white);border:1px solid var(--line);border-radius:2px;padding:24px;margin-bottom:20px;}
+  #tool label.field-label{display:block;font-size:14px;font-weight:600;margin-bottom:8px;}
+  #tool .options{display:flex;flex-wrap:wrap;gap:8px;}
+  #tool .opt{border:1px solid var(--line);background:var(--paper);padding:9px 14px;border-radius:2px;font-size:13.5px;cursor:pointer;user-select:none;transition:all .15s ease;}
+  #tool .opt:hover{border-color:var(--sage-deep);}
+  #tool .opt.sel{background:var(--ink);color:var(--paper);border-color:var(--ink);}
+  #tool .toggle-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--paper-dim);}
+  #tool .toggle-row:first-of-type{border-top:none;}
+  #tool .toggle-row .t-label{font-size:14px;}
+  #tool .toggle-row .t-sub{font-size:12px;color:var(--ink-soft);margin-top:2px;}
+  #tool .switch{width:40px;height:22px;background:var(--line);border-radius:11px;position:relative;cursor:pointer;flex-shrink:0;transition:background .2s ease;}
+  #tool .switch.on{background:var(--sage-deep);}
+  #tool .switch::after{content:'';position:absolute;width:16px;height:16px;background:white;border-radius:50%;top:3px;left:3px;transition:left .15s ease;}
+  #tool .switch.on::after{left:21px;}
+  #tool .photo-drop{border:1.5px dashed var(--line);border-radius:2px;padding:24px;text-align:center;font-size:13px;color:var(--ink-soft);cursor:pointer;background:var(--paper);}
+  #tool .photo-drop.has-img{padding:0;border-style:solid;}
+  #tool .photo-drop img{max-width:100%;max-height:220px;display:block;margin:0 auto;}
+  #tool input[type=file]{display:none;}
+  #tool .btn{width:100%;background:var(--ink);color:var(--paper);border:none;padding:16px;font-family:inherit;font-size:15px;font-weight:600;border-radius:2px;cursor:pointer;margin-top:6px;}
+  #tool .btn:hover{background:var(--ink-soft);}
+  #tool .btn:disabled{background:var(--line);color:var(--ink-soft);cursor:not-allowed;}
+  #tool .loading{display:none;text-align:center;padding:30px 0;font-family:'IBM Plex Mono', monospace;font-size:12px;color:var(--ink-soft);}
+  #tool .loading.show{display:block;}
+  #tool .dots span{animation:blink 1.4s infinite;}
+  #tool .dots span:nth-child(2){animation-delay:.2s;}
+  #tool .dots span:nth-child(3){animation-delay:.4s;}
+  @keyframes blink{0%,60%,100%{opacity:.2}30%{opacity:1}}
+  #form-view{transition:opacity .3s ease;}
+  #form-view.hide{opacity:0;}
+  #tool .report{display:none;opacity:0;transform:translateY(14px);transition:opacity .5s ease, transform .5s ease;}
+  #tool .report.show{display:block;}
+  #tool .report.visible{opacity:1;transform:translateY(0);}
+  #tool .report-head{border:1px solid var(--ink);padding:18px 20px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;}
+  #tool .report-head .rid{font-family:'IBM Plex Mono', monospace;font-size:11px;color:var(--ink-soft);}
+  #tool .report-head h3{font-family:'Cormorant Garamond', serif;font-size:24px;margin:2px 0 0;}
+  #tool .flag{border-left:3px solid var(--amber);background:#FBF3E9;padding:12px 16px;font-size:13.5px;margin-bottom:18px;}
+  #tool .ing-row{display:flex;justify-content:space-between;align-items:flex-start;padding:14px 0;border-top:1px solid var(--paper-dim);gap:16px;}
+  #tool .ing-row:first-of-type{border-top:none;}
+  #tool .ing-name{font-weight:600;font-size:14.5px;}
+  #tool .ing-why{font-size:13px;color:var(--ink-soft);margin-top:3px;}
+  #tool .ing-conc{font-family:'IBM Plex Mono', monospace;font-size:12px;color:var(--sage-deep);white-space:nowrap;}
+  #tool .excl-item{font-size:13px;color:#A34D2E;margin-bottom:6px;}
+  #tool .buy-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+  #tool .buy-link{font-family:'IBM Plex Mono', monospace;font-size:11.5px;color:var(--sage-deep);background:#EEF2EF;border:1px solid var(--sage);padding:6px 10px;border-radius:2px;text-decoration:none;display:inline-block;}
+  #tool .buy-link:hover{background:var(--sage);color:var(--white);}
+  #tool .vision-note{background:var(--paper-dim);padding:14px 16px;font-size:13.5px;margin-top:6px;border-radius:2px;}
+  #tool .footer-note{font-size:11.5px;color:var(--ink-soft);margin-top:24px;line-height:1.7;}
+
+  /* ---------- Pricing ---------- */
+  .plans{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+  .plan{border:1px solid var(--line);background:var(--white);padding:26px 22px;display:flex;flex-direction:column;transition:transform .25s ease, box-shadow .25s ease;}
+  .plan:hover{transform:translateY(-4px);box-shadow:0 10px 24px rgba(20,33,61,0.08);}
+  .plan.featured{border:1.5px solid var(--ink);}
+  .plan-tag{font-family:'IBM Plex Mono', monospace;font-size:10px;letter-spacing:1px;color:var(--sage-deep);text-transform:uppercase;margin-bottom:10px;}
+  .plan-name{font-family:'Cormorant Garamond', serif;font-size:24px;font-weight:600;margin-bottom:4px;}
+  .plan-price{font-size:28px;font-weight:700;margin-bottom:2px;}
+  .plan-price span{font-size:13px;font-weight:400;color:var(--ink-soft);}
+  .plan-desc{font-size:13px;color:var(--ink-soft);margin-bottom:18px;}
+  .plan-feat{list-style:none;padding:0;margin:0 0 24px;flex-grow:1;}
+  .plan-feat li{font-size:13.5px;padding:8px 0;border-top:1px solid var(--paper-dim);}
+  .plan-feat li:first-child{border-top:none;}
+  .plan-btn{display:block;text-align:center;background:var(--ink);color:var(--paper);padding:13px;border-radius:2px;text-decoration:none;font-size:14px;font-weight:600;border:none;width:100%;cursor:pointer;font-family:inherit;}
+  .plan.featured .plan-btn{background:var(--sage-deep);}
+  .plan-btn:hover{opacity:0.88;}
+  .plan-note{font-size:11.5px;color:var(--ink-soft);margin-top:16px;}
+
+  /* ---------- Footer ---------- */
+  footer{padding:40px 0;border-top:1px solid var(--line);}
+  .footer-legal{font-size:11.5px;color:var(--ink-soft);line-height:1.8;max-width:600px;}
+  .footer-bottom{display:flex;justify-content:space-between;align-items:center;margin-top:24px;font-size:12px;color:var(--ink-soft);flex-wrap:wrap;gap:8px;}
+
+  @media(max-width:640px){
+    .nav-links{display:none;}
+    .nav-inner{padding:14px 16px;}
+    .nav-brand{font-size:21px;}
+    .nav-cta{padding:8px 14px;font-size:12.5px;}
+  }
+
+  @media(max-width:720px){
+    .hero{grid-template-columns:1fr;padding-top:40px;}
+    .hero-art{max-width:280px;margin:0 auto;}
+    .steps{grid-template-columns:1fr;}
+    .plans{grid-template-columns:1fr;}
+    .ticket-strip{flex-direction:column;}
+    .ticket-cell{border-left:none;border-top:1px dashed var(--line);}
+    .ticket-cell:first-child{border-top:none;}
+    #tool .ing-conc{white-space:normal; text-align:left;}
+    #tool .ing-row{flex-direction:column; gap:4px;}
+  }
+
+  /* ---------- Motion ---------- */
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.01ms !important; transition-duration:0.01ms !important;}
+  }
+
+  @keyframes fadeUp{
+    from{opacity:0; transform:translateY(14px);}
+    to{opacity:1; transform:translateY(0);}
+  }
+  .hero-eyebrow{animation:fadeUp .7s ease both;}
+  .hero h1{animation:fadeUp .7s ease .08s both;}
+  .hero p{animation:fadeUp .7s ease .16s both;}
+  .hero-actions{animation:fadeUp .7s ease .24s both;}
+  .hero-art{animation:fadeUp .9s ease .2s both;}
+
+  .reveal{opacity:0; transform:translateY(20px); transition:opacity .7s ease, transform .7s ease;}
+  .reveal.in-view{opacity:1; transform:translateY(0);}
+  .reveal-stagger > *{opacity:0; transform:translateY(16px); transition:opacity .6s ease, transform .6s ease;}
+  .reveal-stagger.in-view > *{opacity:1; transform:translateY(0);}
+  .reveal-stagger.in-view > *:nth-child(1){transition-delay:0s;}
+  .reveal-stagger.in-view > *:nth-child(2){transition-delay:.1s;}
+  .reveal-stagger.in-view > *:nth-child(3){transition-delay:.2s;}
+
+  .card{transition:box-shadow .25s ease, transform .25s ease;}
+  .card:hover{box-shadow:0 6px 20px rgba(20,33,61,0.06); transform:translateY(-2px);}
+
+  .plan{transition:box-shadow .3s ease, transform .3s ease, border-color .3s ease;}
+  .plan:hover{box-shadow:0 10px 28px rgba(20,33,61,0.08); transform:translateY(-4px);}
+
+  .btn-primary, .btn-ghost, .plan-btn, #tool .btn, .nav-cta{transition:opacity .2s ease, transform .15s ease, background .2s ease;}
+  .btn-primary:hover, .plan-btn:hover{transform:translateY(-1px);}
+  .btn-primary:active, .plan-btn:active, #tool .btn:active{transform:translateY(0) scale(.98);}
+  .btn-ghost:hover{background:var(--ink); color:var(--paper); transform:translateY(-1px);}
+
+  .opt{transition:background .18s ease, border-color .18s ease, transform .12s ease;}
+  .opt:active{transform:scale(.96);}
+
+  .buy-link{transition:background .18s ease, color .18s ease, transform .15s ease;}
+  .buy-link:hover{transform:translateY(-1px);}
+
+  #tool .report{opacity:0; transform:translateY(12px); transition:opacity .5s ease, transform .5s ease;}
+  #tool .report.show{opacity:1; transform:translateY(0);}
+  #tool .report .card, #tool .report .flag{animation:fadeUp .5s ease both;}
+
+  nav{transition:box-shadow .25s ease;}
+  nav.scrolled{box-shadow:0 2px 10px rgba(20,33,61,0.05);}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <div class="nav-brand">Cutis</div>
+    <div class="nav-links">
+      <a href="#how">How it works</a>
+      <a href="#tool">Try it</a>
+      <a href="#pricing">Pricing</a>
+    </div>
+    <a href="#pricing" class="nav-cta">Get Started</a>
+  </div>
+</nav>
+
+<div class="wrap">
+  <!-- ================= HERO ================= -->
+  <section class="hero" style="border-top:none;">
+    <div>
+      <div class="hero-eyebrow">DECODED BY INGREDIENTS — NOT TRENDS</div>
+      <h1>Understand your skin before you buy anything</h1>
+      <p>Monthly skincare recommendations built on ingredient science — matched to your exact skin, not generic advice that fits everyone.</p>
+      <div class="hero-actions">
+        <a href="#tool" class="btn-primary">Try the Analysis</a>
+        <a href="#pricing" class="btn-ghost">See Pricing</a>
+      </div>
+    </div>
+
+    <!-- Original hero illustration: an abstract ingredient/molecule diagram, brand-colored, no stock photography -->
+    <svg class="hero-art" viewBox="0 0 320 320" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="160" cy="160" r="150" fill="none" stroke="#D9D5CA" stroke-width="1"/>
+      <circle cx="160" cy="160" r="105" fill="none" stroke="#D9D5CA" stroke-width="1" stroke-dasharray="2 5"/>
+      <line x1="160" y1="80" x2="100" y2="150" stroke="#8FA998" stroke-width="1.5"/>
+      <line x1="160" y1="80" x2="220" y2="150" stroke="#8FA998" stroke-width="1.5"/>
+      <line x1="100" y1="150" x2="130" y2="230" stroke="#8FA998" stroke-width="1.5"/>
+      <line x1="220" y1="150" x2="190" y2="230" stroke="#8FA998" stroke-width="1.5"/>
+      <line x1="130" y1="230" x2="190" y2="230" stroke="#8FA998" stroke-width="1.5"/>
+      <circle cx="160" cy="80" r="15" fill="#14213D"/>
+      <circle cx="100" cy="150" r="11" fill="#5F7A6C"/>
+      <circle cx="220" cy="150" r="11" fill="#5F7A6C"/>
+      <circle cx="130" cy="230" r="9" fill="#D98E4A"/>
+      <circle cx="190" cy="230" r="9" fill="#D98E4A"/>
+      <text x="160" y="65" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="#3B4863">NIACINAMIDE</text>
+      <text x="70" y="145" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="#3B4863">CERAMIDE</text>
+      <text x="252" y="145" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="#3B4863">RETINOL</text>
+    </svg>
+  </section>
+
+  <div class="ticket-strip">
+    <div class="ticket-cell"><div class="ticket-k">Method</div><div class="ticket-v">Ingredient-based science</div></div>
+    <div class="ticket-cell"><div class="ticket-k">Sources</div><div class="ticket-v">Paula's Choice · INCIDecoder</div></div>
+    <div class="ticket-cell"><div class="ticket-k">Update</div><div class="ticket-v">Renewed monthly</div></div>
+  </div>
+</div>
+
+<!-- ================= HOW IT WORKS ================= -->
+<section id="how">
+  <div class="wrap">
+    <div class="section-label reveal">HOW IT WORKS</div>
+    <h2 class="section-title reveal">Three steps, one precise report</h2>
+    <p class="section-sub reveal">We don't ask which product you already like — we ask about your skin, and build the recommendation from there.</p>
+    <div class="steps reveal-stagger">
+      <div class="step reveal">
+        <svg class="step-icon" viewBox="0 0 40 40" fill="none"><rect x="6" y="4" width="28" height="32" rx="2" stroke="#14213D" stroke-width="1.5"/><line x1="12" y1="14" x2="28" y2="14" stroke="#8FA998" stroke-width="1.5"/><line x1="12" y1="20" x2="24" y2="20" stroke="#8FA998" stroke-width="1.5"/><line x1="12" y1="26" x2="26" y2="26" stroke="#8FA998" stroke-width="1.5"/></svg>
+        <h3>A short questionnaire + optional photo</h3>
+        <p>Your skin type, your concerns, and any exceptions like pregnancy — under two minutes.</p>
+      </div>
+      <div class="step reveal">
+        <svg class="step-icon" viewBox="0 0 40 40" fill="none"><circle cx="20" cy="10" r="4" fill="#14213D"/><circle cx="10" cy="28" r="3.5" fill="#5F7A6C"/><circle cx="30" cy="28" r="3.5" fill="#D98E4A"/><line x1="20" y1="10" x2="10" y2="28" stroke="#8FA998" stroke-width="1.5"/><line x1="20" y1="10" x2="30" y2="28" stroke="#8FA998" stroke-width="1.5"/></svg>
+        <h3>Matched against our ingredient database</h3>
+        <p>We connect your profile to clinically-backed ingredients, automatically excluding anything that doesn't fit you.</p>
+      </div>
+      <div class="step reveal">
+        <svg class="step-icon" viewBox="0 0 40 40" fill="none"><rect x="8" y="4" width="24" height="32" rx="2" stroke="#14213D" stroke-width="1.5"/><path d="M14 20l4 4 8-9" stroke="#8FA998" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h3>A personalized report with direct links</h3>
+        <p>You'll know exactly why each ingredient is recommended, and can buy directly from the report.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TRUST ================= -->
+<section id="trust">
+  <div class="wrap">
+    <div class="section-label reveal">WHY TRUST THE RECOMMENDATION</div>
+    <h2 class="section-title reveal">We're not here to sell you a trend</h2>
+    <p class="section-sub reveal">Every recommendation is explainable — ask "why this ingredient?" and there's always a real answer.</p>
+    <div class="trust-list reveal-stagger">
+      <div class="trust-item">
+        <div class="trust-mark">01</div>
+        <div><h4>Backed by documented science</h4><p>Paula's Choice Ingredient Dictionary and INCIDecoder — not personal opinion or a single experience.</p></div>
+      </div>
+      <div class="trust-item">
+        <div class="trust-mark">02</div>
+        <div><h4>Efficacy first, commission second</h4><p>We don't pick a product because it pays a higher commission. We choose the active ingredient first, then the best product that contains it.</p></div>
+      </div>
+      <div class="trust-item">
+        <div class="trust-mark">03</div>
+        <div><h4>A clear medical referral protocol</h4><p>Anything that could be a medical skin condition gets flagged for a dermatologist. We never diagnose.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TOOL ================= -->
+<!-- Note: once Memberstack is active, wrap this section with their gating attribute to hide it from non-members -->
+<section id="tool">
+  <div class="wrap">
+    <div class="section-label reveal">TRY IT</div>
+    <h2 class="section-title reveal">Analyze your skin now</h2>
+    <p class="section-sub reveal">This is a free preview — the full monthly report and ongoing tracking are part of the membership.</p>
+
+    <div id="form-view">
+      <div class="section-label">01 — Skin Type</div>
+      <div class="card">
+        <label class="field-label">How would you describe your skin overall?</label>
+        <div class="options" id="skinType">
+          <div class="opt" data-v="oily">Oily</div>
+          <div class="opt" data-v="dry">Dry</div>
+          <div class="opt" data-v="combo">Combination</div>
+          <div class="opt" data-v="normal">Normal</div>
+          <div class="opt" data-v="sensitive">Very Sensitive</div>
+        </div>
+      </div>
+
+      <div class="section-label">02 — Main Concerns</div>
+      <div class="card">
+        <label class="field-label">Select everything that applies</label>
+        <div class="options" id="concerns">
+          <div class="opt" data-v="acne">Acne</div>
+          <div class="opt" data-v="pih">Dark spots / PIH</div>
+          <div class="opt" data-v="aging">Fine lines / aging</div>
+          <div class="opt" data-v="dryness">Dryness / barrier damage</div>
+          <div class="opt" data-v="redness">Redness / sensitivity</div>
+          <div class="opt" data-v="pores">Large pores / shine</div>
+          <div class="opt" data-v="dark_circles">Dark circles</div>
+          <div class="opt" data-v="dullness">Dullness / uneven texture</div>
+          <div class="opt" data-v="scarring">Acne scarring (texture)</div>
+          <div class="opt" data-v="sun_damage">Sun damage</div>
+          <div class="opt" data-v="lips">Dry / chapped lips</div>
+        </div>
+      </div>
+
+      <div class="section-label">03 — Important Exceptions</div>
+      <div class="card">
+        <div class="toggle-row">
+          <div><div class="t-label">Pregnant or breastfeeding</div><div class="t-sub">Automatically excludes unsafe ingredients</div></div>
+          <div class="switch" id="preg-toggle"></div>
+        </div>
+        <div class="toggle-row">
+          <div><div class="t-label">Never used an active ingredient before (beginner)</div><div class="t-sub">Starts recommendations at the lowest possible strength</div></div>
+          <div class="switch" id="beginner-toggle"></div>
+        </div>
+      </div>
+
+      <div class="section-label">04 — Photo (optional)</div>
+      <div class="card">
+        <label class="field-label">A clear photo in natural light — adds non-diagnostic notes</label>
+        <div class="photo-drop" id="photoDrop" onclick="document.getElementById('photoInput').click()">
+          <span id="photoText">Tap to upload a photo, or skip this step</span>
+          <input type="file" id="photoInput" accept="image/*">
+        </div>
+      </div>
+
+      <button class="btn" id="submitBtn" onclick="runAnalysis()">Analyze & Get My Recommendation</button>
+      <div class="loading" id="loadingBox">Matching your profile against the ingredient database<span class="dots"><span>.</span><span>.</span><span>.</span></span></div>
+    </div>
+
+    <div class="report" id="reportView"></div>
+
+    <div class="footer-note">
+      This analysis is based on a questionnaire and ingredient database only, and is not a medical diagnosis. Anything flagged as "needs medical review" should be followed up with a licensed dermatologist.
+    </div>
+  </div>
+</section>
+
+<!-- ================= PRICING ================= -->
+<section id="pricing">
+  <div class="wrap">
+    <div class="section-label reveal">MEMBERSHIP</div>
+    <h2 class="section-title reveal">Choose your plan</h2>
+    <p class="section-sub reveal">Cancel anytime. Every plan includes a monthly report that updates as your skin changes.</p>
+
+    <div class="plans reveal-stagger">
+      <div class="plan">
+        <div class="plan-tag">BASIC</div>
+        <div class="plan-name">Basic</div>
+        <div class="plan-price">$9.99 <span>/ month</span></div>
+        <div class="plan-desc">Get started and learn the system</div>
+        <ul class="plan-feat">
+          <li>Full initial skin analysis</li>
+          <li>Monthly ingredient report by email</li>
+          <li>Direct purchase links</li>
+        </ul>
+        <button class="plan-btn" onclick="goToCheckout('basic')">Get Started</button>
+      </div>
+
+      <div class="plan featured">
+        <div class="plan-tag">PLUS · MOST POPULAR</div>
+        <div class="plan-name">Plus</div>
+        <div class="plan-price">$19.99 <span>/ month</span></div>
+        <div class="plan-desc">Ongoing tracking as your skin changes</div>
+        <ul class="plan-feat">
+          <li>Everything in Basic</li>
+          <li>Monthly update based on product results</li>
+          <li>AI photo analysis</li>
+          <li>Written reply within 24–48 hours</li>
+        </ul>
+        <button class="plan-btn" onclick="goToCheckout('plus')">Get Started</button>
+      </div>
+
+      <div class="plan">
+        <div class="plan-tag">PREMIUM</div>
+        <div class="plan-name">Premium</div>
+        <div class="plan-price">$39.99 <span>/ month</span></div>
+        <div class="plan-desc">Maximum personalization and priority care</div>
+        <ul class="plan-feat">
+          <li>Everything in Plus</li>
+          <li>Exclusive discounts with partner brands</li>
+          <li>Priority review on every report</li>
+        </ul>
+        <button class="plan-btn" onclick="goToCheckout('premium')">Get Started</button>
+      </div>
+    </div>
+    <div class="plan-note">Clicking "Get Started" opens your Paddle checkout page once CHECKOUT_LINKS is filled in below — until then it shows a setup reminder instead of charging anyone.</div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-legal">
+      Cutis is a cosmetic guidance tool and not a substitute for medical advice or dermatological diagnosis. Anything flagged as "needs medical review" should be followed up with a licensed dermatologist. Some links may include an Amazon affiliate commission at no extra cost to you.
+    </div>
+    <div class="footer-bottom">
+      <span>© Cutis</span>
+      <span>hello@cutis.example</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ---------- Scroll motion ----------
+const revealObserver = new IntersectionObserver((entries)=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting){
+      entry.target.classList.add('in-view');
+      revealObserver.unobserve(entry.target);
+    }
+  });
+}, {threshold:0.15});
+document.querySelectorAll('.reveal, .reveal-stagger').forEach(el=>revealObserver.observe(el));
+
+window.addEventListener('scroll', ()=>{
+  const navEl = document.querySelector('nav');
+  if(window.scrollY > 8) navEl.classList.add('scrolled');
+  else navEl.classList.remove('scrolled');
+});
+
+// ============================================================
+// CHECKOUT LINKS — Paddle Checkout Links (or Lemon Squeezy).
+// Paddle: Dashboard → Product → your price → "Generate Checkout Link"
+// ============================================================
+const CHECKOUT_LINKS = {
+  basic: "",   // e.g. "https://checkout.paddle.com/xxxxxxxx"
+  plus: "",
+  premium: ""
+};
+
+function goToCheckout(plan){
+  const link = CHECKOUT_LINKS[plan];
+  if(link){
+    window.location.href = link;
+  } else {
+    alert("No checkout link has been added for this plan yet. Add it inside CHECKOUT_LINKS in the code.");
+  }
+}
+
+// ---------- Ingredient database ----------
+const DB = {
+  acne: {
+    label: "Acne",
+    primary: [
+      {name:"Salicylic Acid (BHA)", conc:"0.5–2%", why:"Oil-soluble, so it penetrates pores to break down surface congestion."},
+      {name:"Niacinamide", conc:"4–10%", why:"Reduces inflammation and excess oil production."}
+    ],
+    secondary: [{name:"Azelaic Acid", conc:"10%", why:"A gentle anti-inflammatory that also helps fade post-acne marks."}]
+  },
+  pih: {
+    label: "Dark Spots & Post-Acne Marks",
+    primary: [
+      {name:"Azelaic Acid", conc:"10–20%", why:"Fades discoloration and is safe for sensitive skin."},
+      {name:"Niacinamide", conc:"5%", why:"Reduces the transfer of melanin to the skin's surface."}
+    ],
+    secondary: [{name:"Vitamin C", conc:"10–20%", why:"An antioxidant that evens skin tone — used in the morning."}],
+    mandatory:"Daily SPF 30+ is non-negotiable — without it, no brightening ingredient will show lasting results."
+  },
+  aging: {
+    label: "Fine Lines & Aging",
+    primary: [
+      {name:"Retinol", conc:"0.25–1% (build up gradually)", why:"Stimulates collagen renewal — start low, twice a week."},
+      {name:"Peptides", conc:"Varies by product", why:"Supports collagen production without retinol's irritation."}
+    ],
+    secondary: [{name:"Hyaluronic Acid", conc:"Varies by product", why:"Plumps fine lines on the surface and hydrates deeply."}]
+  },
+  dryness: {
+    label: "Dryness & Barrier Damage",
+    primary: [
+      {name:"Ceramides", conc:"—", why:"Rebuilds the skin's protective lipid barrier."},
+      {name:"Hyaluronic Acid", conc:"—", why:"Apply to damp skin, then seal with a richer moisturizer."}
+    ],
+    secondary: [{name:"Squalane / Shea Butter", conc:"—", why:"Rich, soothing ingredients that won't clog pores."}],
+    exclude:["Retinoids and high-strength AHA/BHA until the skin barrier recovers"]
+  },
+  redness: {
+    label: "Redness & Sensitivity",
+    primary: [
+      {name:"Centella Asiatica (Cica)", conc:"—", why:"A well-documented soothing agent for redness and irritation."},
+      {name:"Azelaic Acid", conc:"10%", why:"Reduces redness with the added benefit of fading discoloration."}
+    ],
+    exclude:["Fragrance, Denatured Alcohol, Essential Oils"],
+    watch:"If redness is recurring and unexplained (it may resemble Rosacea), this needs evaluation from a dermatologist before any cosmetic routine."
+  },
+  pores: {
+    label: "Large Pores & Shine",
+    primary: [
+      {name:"Salicylic Acid (BHA)", conc:"1–2%", why:"The most effective option for clearing pores since it's oil-soluble."},
+      {name:"Niacinamide", conc:"5–10%", why:"Reduces excess oil production with daily use."}
+    ]
+  },
+  dark_circles: {
+    label: "Dark Circles",
+    primary: [
+      {name:"Caffeine (Eye Cream)", conc:"—", why:"Stimulates local circulation and reduces the look of puffiness and dark circles."},
+      {name:"Vitamin C", conc:"10%", why:"Gradually brightens localized pigmentation around the eyes."}
+    ],
+    secondary: [{name:"Peptides", conc:"—", why:"Supports skin elasticity in the delicate eye area."}],
+    mandatory: "Use eye-specific formulas only — they're lower strength and safer than general face products for this area."
+  },
+  dullness: {
+    label: "Dullness & Uneven Texture",
+    primary: [
+      {name:"Glycolic Acid (AHA)", conc:"5–10%", why:"Surface exfoliation that removes dead skin cells to improve texture and glow."},
+      {name:"Vitamin C", conc:"10–20%", why:"Boosts radiance and evens skin tone."}
+    ],
+    secondary: [{name:"Niacinamide", conc:"5%", why:"Improves overall skin texture with consistent use."}],
+    exclude: ["Avoid pairing with Retinol in the same daily routine to prevent excess irritation"]
+  },
+  scarring: {
+    label: "Acne Scarring (Texture)",
+    primary: [
+      {name:"Retinol", conc:"0.25–1%", why:"Stimulates cell turnover and gradually improves the texture of shallow scarring."},
+      {name:"Glycolic Acid (AHA)", conc:"5–10%", why:"Exfoliates and improves the appearance of surface-level scarring."}
+    ],
+    mandatory: "Deep scarring (atrophic/ice-pick) doesn't respond to at-home care alone — it needs a dermatologist for options like microneedling or laser treatment.",
+    watch: "If scarring is deep or widespread, refer to a medical consult before any at-home routine."
+  },
+  sun_damage: {
+    label: "Sun Damage",
+    primary: [
+      {name:"Vitamin C", conc:"10–20%", why:"An antioxidant that protects against free radicals from sun exposure and evens tone."},
+      {name:"Niacinamide", conc:"5%", why:"Supports a skin barrier weakened by repeated sun exposure."}
+    ],
+    mandatory: "Daily SPF 30+ is mandatory and non-negotiable here specifically — without it, any improvement is temporary and won't last.",
+    watch: "Any new spot, change in an existing mole, or unexplained bleeding/scabbing needs an immediate medical exam, not cosmetic care."
+  },
+  lips: {
+    label: "Chronic Dry & Chapped Lips",
+    primary: [
+      {name:"Shea Butter", conc:"—", why:"Deeply moisturizes and forms a protective layer that prevents moisture loss."},
+      {name:"Ceramides", conc:"—", why:"Repairs the thin skin barrier in the lip area."}
+    ],
+    exclude: ["Menthol, Camphor, Fragrance — these cause further dryness despite the temporary cooling sensation"]
+  }
+};
+
+const EXCLUSIONS = {
+  pregnant: ["Retinoids (all forms)", "High-strength Salicylic Acid", "Hydroquinone"]
+};
+
+// Ingredient names actually removed from recommendations (not just noted) during pregnancy
+const PREGNANCY_UNSAFE_NAMES = ["Retinol", "Salicylic Acid (BHA)"];
+
+// ---------- Real product database ----------
+const AFFILIATE_TAG = "yourtag-20"; // replace with your Amazon Associates tag
+
+const PRODUCTS = {
+  "Salicylic Acid (BHA)": ["Paula's Choice 2% BHA Liquid Exfoliant", "The Ordinary Salicylic Acid 2% Solution"],
+  "Niacinamide": ["The Ordinary Niacinamide 10% Zinc 1%", "CeraVe Resurfacing Retinol Serum"],
+  "Azelaic Acid": ["The Ordinary Azelaic Acid Suspension 10%"],
+  "Vitamin C": ["Timeless 20% Vitamin C E Ferulic Acid", "La Roche-Posay Pure Vitamin C10 Serum"],
+  "Retinol": ["CeraVe Resurfacing Retinol Serum", "The Ordinary Retinol 0.2% in Squalane"],
+  "Ceramides": ["CeraVe Moisturizing Cream", "CeraVe Daily Moisturizing Lotion"],
+  "Hyaluronic Acid": ["The Ordinary Hyaluronic Acid 2% B5", "Neutrogena Hydro Boost Gel Cream"],
+  "Centella Asiatica (Cica)": ["Purito Centella Green Level Buffet Serum", "Skin1004 Madagascar Centella Ampoule"],
+  "Peptides": ["The Ordinary Buffet Copper Peptides 1%"],
+  "Squalane / Shea Butter": ["The Ordinary 100% Plant-Derived Squalane"],
+  "Caffeine (Eye Cream)": ["The Ordinary Caffeine Solution 5% EGCG"],
+  "Glycolic Acid (AHA)": ["Pixi Glow Tonic", "The Ordinary Glycolic Acid 7% Toning Solution"],
+  "Shea Butter": ["Laneige Lip Sleeping Mask", "Aquaphor Healing Ointment"]
+};
+
+function amazonSearchLink(productName){
+  const q = encodeURIComponent(productName);
+  return `https://www.amazon.com/s?k=${q}&tag=${AFFILIATE_TAG}`;
+}
+
+// ---------- UI state ----------
+let selected = { skinType:null, concerns:new Set(), pregnant:false, beginner:false, photoBase64:null };
+
+document.querySelectorAll('#skinType .opt').forEach(el=>{
+  el.onclick = ()=>{
+    document.querySelectorAll('#skinType .opt').forEach(o=>o.classList.remove('sel'));
+    el.classList.add('sel');
+    selected.skinType = el.dataset.v;
+  };
+});
+document.querySelectorAll('#concerns .opt').forEach(el=>{
+  el.onclick = ()=>{
+    el.classList.toggle('sel');
+    if(selected.concerns.has(el.dataset.v)) selected.concerns.delete(el.dataset.v);
+    else selected.concerns.add(el.dataset.v);
+  };
+});
+document.getElementById('preg-toggle').onclick = function(){
+  this.classList.toggle('on'); selected.pregnant = this.classList.contains('on');
+};
+document.getElementById('beginner-toggle').onclick = function(){
+  this.classList.toggle('on'); selected.beginner = this.classList.contains('on');
+};
+document.getElementById('photoInput').onchange = function(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev){
+    selected.photoBase64 = ev.target.result.split(',')[1];
+    const drop = document.getElementById('photoDrop');
+    drop.classList.add('has-img');
+    drop.innerHTML = `<img src="${ev.target.result}">`;
+  };
+  reader.readAsDataURL(file);
+};
+
+async function runAnalysis(){
+  if(!selected.skinType || selected.concerns.size===0){
+    alert('Please select a skin type and at least one concern.');
+    return;
+  }
+  document.getElementById('submitBtn').disabled = true;
+  document.getElementById('loadingBox').classList.add('show');
+
+  let visionNote = null;
+  if(selected.photoBase64){
+    try{ visionNote = await analyzePhoto(selected.photoBase64); }
+    catch(err){ visionNote = null; }
+  }
+
+  const report = buildReport(visionNote);
+  renderReport(report);
+
+  document.getElementById('loadingBox').classList.remove('show');
+  document.getElementById('form-view').style.display = 'none';
+  const reportEl = document.getElementById('reportView');
+  reportEl.style.display = 'block';
+  requestAnimationFrame(()=>{
+    requestAnimationFrame(()=>{ reportEl.classList.add('show'); });
+  });
+}
+
+async function analyzePhoto(base64){
+  const response = await fetch("/.netlify/functions/analyze-photo", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ base64 })
+  });
+  if(!response.ok) return null;
+  const data = await response.json();
+  return (data.text || "").trim() || null;
+}
+
+function dedupe(list){
+  const seen = new Set();
+  return list.filter(i=>{
+    if(seen.has(i.name)) return false;
+    seen.add(i.name);
+    return true;
+  });
+}
+
+function buildReport(visionNote){
+  const concernList = [...selected.concerns].map(k=>DB[k]).filter(Boolean);
+  let primaryAll = [];
+  let secondaryAll = [];
+  const mandatoryNotes = [];
+  const watchNotes = [];
+  let excludeList = [];
+
+  concernList.forEach(c=>{
+    (c.primary||[]).forEach(i=>primaryAll.push(i));
+    (c.secondary||[]).forEach(i=>secondaryAll.push(i));
+    if(c.mandatory) mandatoryNotes.push(c.mandatory);
+    if(c.watch) watchNotes.push(c.watch);
+    if(c.exclude) excludeList = excludeList.concat(c.exclude);
+  });
+
+  primaryAll = dedupe(primaryAll);
+  secondaryAll = dedupe(secondaryAll);
+
+  let removedForPregnancy = [];
+  if(selected.pregnant){
+    excludeList = excludeList.concat(EXCLUSIONS.pregnant);
+    primaryAll = primaryAll.filter(i=>{
+      const unsafe = PREGNANCY_UNSAFE_NAMES.includes(i.name);
+      if(unsafe) removedForPregnancy.push(i.name);
+      return !unsafe;
+    });
+    secondaryAll = secondaryAll.filter(i=>{
+      const unsafe = PREGNANCY_UNSAFE_NAMES.includes(i.name);
+      if(unsafe) removedForPregnancy.push(i.name);
+      return !unsafe;
+    });
+  }
+  if(removedForPregnancy.length){
+    mandatoryNotes.push(`Automatically excluded (${[...new Set(removedForPregnancy)].join(', ')}) from your recommendations because you're pregnant/breastfeeding — replaced with safer alternatives where available.`);
+  }
+  if(selected.beginner){
+    mandatoryNotes.push("Start with the lowest available strength of any new active ingredient, and patch test before full use.");
+  }
+
+  return {
+    skinType: selected.skinType,
+    concernLabels: concernList.map(c=>c.label),
+    primary: primaryAll,
+    secondary: secondaryAll,
+    exclude: [...new Set(excludeList)],
+    mandatory: mandatoryNotes,
+    watch: watchNotes,
+    visionNote
+  };
+}
+
+function productLinksHtml(ingredientName){
+  const items = PRODUCTS[ingredientName];
+  if(!items || items.length===0) return "";
+  const links = items.map(p=>`<a class="buy-link" href="${amazonSearchLink(p)}" target="_blank">${p} ↗</a>`).join("");
+  return `<div class="buy-row">${links}</div>`;
+}
+
+function renderReport(r){
+  const id = 'CT-' + Math.random().toString(36).slice(2,8).toUpperCase();
+  const date = new Date().toLocaleDateString('en-US', {year:'numeric', month:'long', day:'numeric'});
+
+  let html = `
+    <div class="report-head">
+      <div><h3>Analysis Report</h3><div class="rid">${id} · ${date}</div></div>
+    </div>`;
+
+  if(r.watch.length){
+    r.watch.forEach(w=>{ html += `<div class="flag">⚠ ${w}</div>`; });
+  }
+
+  html += `<div class="section-label">Primary Recommended Ingredients</div><div class="card">`;
+  if(r.primary.length===0){
+    html += `<div class="ing-why">No primary recommendations for this selection.</div>`;
+  }
+  r.primary.forEach(i=>{
+    html += `
+      <div class="ing-row">
+        <div><div class="ing-name">${i.name}</div><div class="ing-why">${i.why}</div>${productLinksHtml(i.name)}</div>
+        <div class="ing-conc">${i.conc}</div>
+      </div>`;
+  });
+  html += `</div>`;
+
+  if(r.secondary.length){
+    html += `<div class="section-label">Supporting Ingredients</div><div class="card">`;
+    r.secondary.forEach(i=>{
+      html += `
+        <div class="ing-row">
+          <div><div class="ing-name">${i.name}</div><div class="ing-why">${i.why}</div>${productLinksHtml(i.name)}</div>
+          <div class="ing-conc">${i.conc}</div>
+        </div>`;
+    });
+    html += `</div>`;
+  }
+
+  if(r.exclude.length){
+    html += `<div class="section-label">Excluded For Your Case</div><div class="card">`;
+    r.exclude.forEach(e=>{ html += `<div class="excl-item">✕ ${e}</div>`; });
+    html += `</div>`;
+  }
+
+  if(r.mandatory.length){
+    html += `<div class="section-label">Important Notes</div><div class="card">`;
+    r.mandatory.forEach(m=>{ html += `<div class="excl-item" style="color:var(--sage-deep)">→ ${m}</div>`; });
+    html += `</div>`;
+  }
+
+  if(r.visionNote){
+    html += `<div class="section-label">Notes From Your Photo</div><div class="card"><div class="vision-note">${r.visionNote}</div></div>`;
+  }
+
+  document.getElementById('reportView').innerHTML = html;
+}
+</script>
+</body>
+</html>
